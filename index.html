@@ -95,6 +95,9 @@ section{padding:110px clamp(18px,5vw,64px);position:relative}
 .drawer .rel{margin-top:22px;font-size:14px;color:var(--muted)}
 .drawer .rel b{color:var(--ink);cursor:pointer;text-decoration:underline dotted}
 
+.ficha{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.ficha dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.ficha dd.nf{color:var(--muted);font-style:italic}
 /* ---------- map ---------- */
 .mapbox{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr 380px;gap:18px}
 #map{height:620px;border-radius:18px;border:1px solid var(--line);overflow:hidden;background:#0b0a09}
@@ -274,6 +277,7 @@ const P={
  santanna:{n:"João José de Sant'Anna",d:"pai da Maria Raymunda",c:"prov",info:["Vem do casamento de 1882. É provável, pela mesma razão."]},
  izsant:{n:"Izabel Maria da Conceição",d:"mãe da Maria Raymunda",c:"prov",info:["Vem do casamento de 1882. Uma mulher com esse nome foi madrinha do primeiro filho do casal, em 1883.","Não é a mesma pessoa que a mãe do Antonio Ancelmo, apesar do nome igual."]}
 };
+const FICHA={"mae": ["Maranhão", "não publicado", "não publicado", "não publicado"], "francisco": ["anos 40, Campos Sales, CE", "com a Tereza; data não encontrada", "não encontrada", "não encontrada"], "tereza": ["não encontrado", "com o Francisco; data não encontrada", "não encontrada", "não encontrada"], "josino": ["12/02/1889, Araripe, CE (batizado em 29/04)", "1938, Quixariú, com a Izabel", "não encontrada; vivia pelo menos até o fim dos anos 40, quando o Francisco nasceu", "não encontrada"], "izabel": ["cerca de 1908–1909", "1938, Quixariú, com o Josino", "14/01/1951, Quixariú, aos 42 anos", "não consta no índice; o livro original está bloqueado online"], "agomes": ["não encontrado", "não encontrado", "não encontrada", "não encontrada"], "malves": ["não encontrado", "não encontrado", "não encontrada", "não encontrada"], "relis": ["não encontrado", "não encontrado", "não encontrada", "não encontrada"], "joao": ["não encontrado", "09/01/1882, Araripe (provável)", "não encontrada; vivia pelo menos até 1903", "não encontrada"], "mraimunda": ["não encontrado", "09/01/1882, Araripe (provável)", "não encontrada; vivia pelo menos até 1903", "não encontrada"], "ancelmo": ["cerca de 1880, termo de Araripe", "17/11/1902, Villa do Patrocínio, PI", "não encontrada", "não encontrada"], "mjulia": ["cerca de 1881, fazenda Crauatá, PI", "17/11/1902, Villa do Patrocínio, PI", "não encontrada", "não encontrada"], "arcelino": ["não encontrado", "não encontrado", "não encontrada", "não encontrada"], "izmaria": ["não encontrado", "não encontrado", "antes de 17/11/1902", "não encontrada"], "fmattos": ["não encontrado", "não encontrado", "não encontrada", "não encontrada"], "fmaria": ["não encontrado", "não encontrado", "não encontrada", "não encontrada"], "salles": ["não encontrado", "não encontrado", "não encontrada", "não encontrada"], "mfrancisca": ["não encontrado", "não encontrado", "não encontrada", "não encontrada"], "santanna": ["não encontrado", "não encontrado", "não encontrada", "não encontrada"], "izsant": ["não encontrado", "não encontrado", "não encontrada", "não encontrada"]};
 // child -> parents (for lineage highlight and lines)
 const PARENTS={voce:["mae"],mae:["francisco","tereza"],francisco:["josino","izabel"],tereza:["agomes","malves"],josino:["joao","mraimunda"],izabel:["ancelmo","mjulia"],malves:["relis"],joao:["salles","mfrancisca"],mraimunda:["santanna","izsant"],ancelmo:["arcelino","izmaria"],mjulia:["fmattos","fmaria"]};
 const COLS=[
@@ -325,6 +329,7 @@ function open(id){const p=P[id];
   const par=(PARENTS[id]||[]).map(x=>`<b data-go="${x}">${P[x].n}</b>`).join(' e ');
   const kids=Object.entries(PARENTS).filter(([k,ps])=>ps.includes(id)).map(([k])=>`<b data-go="${k}">${P[k].n}</b>`).join(', ');
   document.getElementById('dbody').innerHTML=`<div class="${p.c}"><div class="tag">${TAG[p.c]||'você'}</div><h4>${p.n}</h4><div class="d">${p.d}</div>
+   ${FICHA[id]?`<dl class="ficha">${['Nascimento','Casamento','Morte','Causa da morte'].map((r,i)=>`<dt>${r}</dt><dd class="${/^não /.test(FICHA[id][i])?'nf':''}">${FICHA[id][i]}</dd>`).join('')}</dl>`:''}
    <ul>${p.info.map(i=>`<li>${i}</li>`).join('')}</ul>
    ${par||kids?`<div class="rel">${par?`Pais: ${par}<br>`:''}${kids?`Filho(a): ${kids}`:''}</div>`:''}
    ${p.links?`<div class="links"><small style="color:var(--muted)">Registros no FamilySearch</small>${p.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div>`:''}</div>`;
